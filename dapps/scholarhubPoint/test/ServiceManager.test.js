@@ -6,6 +6,12 @@ describe("ServiceManager", function () {
   let sptToken;
   let owner, provider, user1, user2;
 
+  // ServiceType enum
+  const ServiceType = {
+    AI_RECOMMENDATION: 0,
+    AI_PROFILE_MATCHING: 1
+  };
+
   beforeEach(async () => {
     [owner, provider, user1, user2] = await ethers.getSigners();
 
@@ -34,12 +40,12 @@ describe("ServiceManager", function () {
   // ============================
   it("should deploy with correct initial values", async () => {
     expect(await serviceManager.sptToken()).to.equal(sptToken.address);
-    expect(await serviceManager.serviceCosts(0)).to.equal(
+    expect(await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION)).to.equal(
+      ethers.utils.parseEther("3")
+    );
+    expect(await serviceManager.serviceCosts(ServiceType.AI_PROFILE_MATCHING)).to.equal(
       ethers.utils.parseEther("5")
-    ); // AI_FEEDBACK
-    expect(await serviceManager.serviceCosts(6)).to.equal(
-      ethers.utils.parseEther("30")
-    ); // AD_FREE_MONTH
+    );
   });
 
   // ============================
@@ -64,8 +70,8 @@ describe("ServiceManager", function () {
   // ============================
   // SERVICE PURCHASE
   // ============================
-  it("user can purchase service with sufficient balance", async () => {
-    const serviceType = 0; // AI_FEEDBACK
+  it("user can purchase AI_RECOMMENDATION with sufficient balance", async () => {
+    const serviceType = ServiceType.AI_RECOMMENDATION;
     const cost = await serviceManager.serviceCosts(serviceType);
     const initialBalance = await sptToken.balanceOf(user1.address);
 
@@ -80,41 +86,61 @@ describe("ServiceManager", function () {
     ).to.equal(true);
   });
 
+  it("user can purchase AI_PROFILE_MATCHING with sufficient balance", async () => {
+    const serviceType = ServiceType.AI_PROFILE_MATCHING;
+    const cost = await serviceManager.serviceCosts(serviceType);
+    const initialBalance = await sptToken.balanceOf(user1.address);
+
+    await serviceManager.connect(user1).purchaseService(serviceType, 30);
+
+    expect(await sptToken.balanceOf(user1.address)).to.equal(
+      initialBalance.sub(cost)
+    );
+    expect(await serviceManager.totalBurned(user1.address)).to.equal(cost);
+  });
+
   it("cannot purchase service with insufficient balance", async () => {
-    // User2 has 500 SPT, but let's try to buy something more expensive
-    // First, drain user2's balance
     await sptToken
       .connect(user2)
       .transfer(owner.address, ethers.utils.parseEther("500"));
 
     await expect(
-      serviceManager.connect(user2).purchaseService(0, 30) // Even cheapest service
+      serviceManager.connect(user2).purchaseService(ServiceType.AI_RECOMMENDATION, 30)
     ).to.be.revertedWith("SM: Insufficient SPT balance");
   });
 
   it("permanent service purchase works correctly", async () => {
-    await serviceManager.connect(user1).purchaseService(5, 0); // CUSTOM_BADGE, permanent
+    await serviceManager.connect(user1).purchaseService(ServiceType.AI_RECOMMENDATION, 0);
 
-    const expiry = await serviceManager.getServiceExpiry(user1.address, 5);
-    expect(expiry).to.equal(ethers.constants.MaxUint256);
-    expect(await serviceManager.hasActiveService(user1.address, 5)).to.equal(
-      true
+    const expiry = await serviceManager.getServiceExpiry(
+      user1.address, 
+      ServiceType.AI_RECOMMENDATION
     );
+    expect(expiry).to.equal(ethers.constants.MaxUint256);
+    expect(
+      await serviceManager.hasActiveService(user1.address, ServiceType.AI_RECOMMENDATION)
+    ).to.equal(true);
   });
 
   it("time-limited service purchase works correctly", async () => {
     const durationDays = 30;
-    await serviceManager.connect(user1).purchaseService(6, durationDays); // AD_FREE_MONTH
+    await serviceManager.connect(user1).purchaseService(
+      ServiceType.AI_PROFILE_MATCHING, 
+      durationDays
+    );
 
-    const expiry = await serviceManager.getServiceExpiry(user1.address, 6);
+    const expiry = await serviceManager.getServiceExpiry(
+      user1.address, 
+      ServiceType.AI_PROFILE_MATCHING
+    );
     const expectedExpiry =
       (await ethers.provider.getBlock("latest")).timestamp +
       durationDays * 86400;
 
-    expect(expiry).to.be.closeTo(expectedExpiry, 10); // Allow 10 second variance
-    expect(await serviceManager.hasActiveService(user1.address, 6)).to.equal(
-      true
-    );
+    expect(expiry).to.be.closeTo(expectedExpiry, 10);
+    expect(
+      await serviceManager.hasActiveService(user1.address, ServiceType.AI_PROFILE_MATCHING)
+    ).to.equal(true);
   });
 
   // ============================
@@ -125,45 +151,51 @@ describe("ServiceManager", function () {
 
     await serviceManager
       .connect(provider)
-      .grantService(user1.address, 0, 30, false);
+      .grantService(user1.address, ServiceType.AI_RECOMMENDATION, 30, false);
 
     expect(await sptToken.balanceOf(user1.address)).to.equal(initialBalance);
-    expect(await serviceManager.hasActiveService(user1.address, 0)).to.equal(
-      true
-    );
+    expect(
+      await serviceManager.hasActiveService(user1.address, ServiceType.AI_RECOMMENDATION)
+    ).to.equal(true);
   });
 
   it("provider can grant service with burning", async () => {
-    const cost = await serviceManager.serviceCosts(1);
+    const cost = await serviceManager.serviceCosts(ServiceType.AI_PROFILE_MATCHING);
     const initialBalance = await sptToken.balanceOf(user1.address);
 
     await serviceManager
       .connect(provider)
-      .grantService(user1.address, 1, 30, true);
+      .grantService(user1.address, ServiceType.AI_PROFILE_MATCHING, 30, true);
 
     expect(await sptToken.balanceOf(user1.address)).to.equal(
       initialBalance.sub(cost)
     );
-    expect(await serviceManager.hasActiveService(user1.address, 1)).to.equal(
-      true
-    );
+    expect(
+      await serviceManager.hasActiveService(user1.address, ServiceType.AI_PROFILE_MATCHING)
+    ).to.equal(true);
   });
 
   it("provider can consume one-time service", async () => {
-    const cost = await serviceManager.serviceCosts(0);
+    const cost = await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION);
     const initialBalance = await sptToken.balanceOf(user1.address);
 
-    await serviceManager.connect(provider).consumeService(user1.address, 0);
+    await serviceManager
+      .connect(provider)
+      .consumeService(user1.address, ServiceType.AI_RECOMMENDATION);
 
     expect(await sptToken.balanceOf(user1.address)).to.equal(
       initialBalance.sub(cost)
     );
-    expect(await serviceManager.serviceBurnTotals(0)).to.equal(cost);
+    expect(await serviceManager.serviceBurnTotals(ServiceType.AI_RECOMMENDATION)).to.equal(
+      cost
+    );
   });
 
   it("non-provider cannot grant service", async () => {
     await expect(
-      serviceManager.connect(user1).grantService(user2.address, 0, 30, false)
+      serviceManager
+        .connect(user1)
+        .grantService(user2.address, ServiceType.AI_RECOMMENDATION, 30, false)
     ).to.be.revertedWith("SM: Caller not authorized");
   });
 
@@ -172,80 +204,112 @@ describe("ServiceManager", function () {
   // ============================
   it("owner can update service cost", async () => {
     const newCost = ethers.utils.parseEther("99");
-    await serviceManager.setServiceCost(0, newCost);
-    expect(await serviceManager.serviceCosts(0)).to.equal(newCost);
+    await serviceManager.setServiceCost(ServiceType.AI_RECOMMENDATION, newCost);
+    expect(await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION)).to.equal(
+      newCost
+    );
   });
 
   it("owner can batch update service costs", async () => {
-    const serviceTypes = [0, 1, 2];
+    const serviceTypes = [ServiceType.AI_RECOMMENDATION, ServiceType.AI_PROFILE_MATCHING];
     const newCosts = [
       ethers.utils.parseEther("10"),
-      ethers.utils.parseEther("20"),
-      ethers.utils.parseEther("30"),
+      ethers.utils.parseEther("20")
     ];
 
     await serviceManager.batchSetServiceCosts(serviceTypes, newCosts);
 
-    expect(await serviceManager.serviceCosts(0)).to.equal(newCosts[0]);
-    expect(await serviceManager.serviceCosts(1)).to.equal(newCosts[1]);
-    expect(await serviceManager.serviceCosts(2)).to.equal(newCosts[2]);
+    expect(await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION)).to.equal(
+      newCosts[0]
+    );
+    expect(await serviceManager.serviceCosts(ServiceType.AI_PROFILE_MATCHING)).to.equal(
+      newCosts[1]
+    );
   });
 
   it("owner can extend service", async () => {
-    await serviceManager.connect(user1).purchaseService(6, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
     const initialExpiry = await serviceManager.getServiceExpiry(
       user1.address,
-      6
+      ServiceType.AI_RECOMMENDATION
     );
 
-    await serviceManager.extendService(user1.address, 6, 30);
+    await serviceManager.extendService(
+      user1.address, 
+      ServiceType.AI_RECOMMENDATION, 
+      30
+    );
 
-    const newExpiry = await serviceManager.getServiceExpiry(user1.address, 6);
+    const newExpiry = await serviceManager.getServiceExpiry(
+      user1.address, 
+      ServiceType.AI_RECOMMENDATION
+    );
     expect(newExpiry).to.be.gt(initialExpiry);
   });
 
   it("owner can revoke service", async () => {
-    await serviceManager.connect(user1).purchaseService(0, 30);
-    expect(await serviceManager.hasActiveService(user1.address, 0)).to.equal(
-      true
-    );
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    expect(
+      await serviceManager.hasActiveService(user1.address, ServiceType.AI_RECOMMENDATION)
+    ).to.equal(true);
 
-    await serviceManager.revokeService(user1.address, 0);
-    expect(await serviceManager.hasActiveService(user1.address, 0)).to.equal(
-      false
-    );
+    await serviceManager.revokeService(user1.address, ServiceType.AI_RECOMMENDATION);
+    expect(
+      await serviceManager.hasActiveService(user1.address, ServiceType.AI_RECOMMENDATION)
+    ).to.equal(false);
   });
 
   // ============================
   // VIEW FUNCTIONS
   // ============================
   it("getRemainingDays returns correct value", async () => {
-    await serviceManager.connect(user1).purchaseService(6, 30);
-    const remaining = await serviceManager.getRemainingDays(user1.address, 6);
-    expect(remaining).to.be.closeTo(30, 1); // Allow 1 day variance
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    const remaining = await serviceManager.getRemainingDays(
+      user1.address, 
+      ServiceType.AI_RECOMMENDATION
+    );
+    expect(remaining).to.be.closeTo(30, 1);
   });
 
   it("getUserActiveServices returns correct services", async () => {
-    await serviceManager.connect(user1).purchaseService(0, 30);
-    await serviceManager.connect(user1).purchaseService(1, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_PROFILE_MATCHING, 30);
 
     const [activeServices, expiries] =
       await serviceManager.getUserActiveServices(user1.address);
     expect(activeServices.length).to.equal(2);
-    expect(activeServices[0]).to.equal(0);
-    expect(activeServices[1]).to.equal(1);
+    expect(activeServices[0]).to.equal(ServiceType.AI_RECOMMENDATION);
+    expect(activeServices[1]).to.equal(ServiceType.AI_PROFILE_MATCHING);
   });
 
   it("getTotalPurchases returns correct count", async () => {
-    await serviceManager.connect(user1).purchaseService(0, 30);
-    await serviceManager.connect(user1).purchaseService(1, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_PROFILE_MATCHING, 30);
 
     expect(await serviceManager.getTotalPurchases()).to.equal(2);
   });
 
   it("getUserPurchases returns user's purchase history", async () => {
-    await serviceManager.connect(user1).purchaseService(0, 30);
-    await serviceManager.connect(user1).purchaseService(1, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_PROFILE_MATCHING, 30);
 
     const purchases = await serviceManager.getUserPurchases(user1.address, 10);
     expect(purchases.length).to.equal(2);
@@ -253,32 +317,31 @@ describe("ServiceManager", function () {
   });
 
   it("getBurnStats returns correct statistics", async () => {
-    await serviceManager.connect(user1).purchaseService(0, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
 
     const [totalGlobal, serviceTypeBurns] = await serviceManager.getBurnStats();
-    const cost = await serviceManager.serviceCosts(0);
+    const cost = await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION);
 
     expect(totalGlobal).to.equal(cost);
-    expect(serviceTypeBurns[0]).to.equal(0); // Not tracked in purchaseService
+    expect(serviceTypeBurns.length).to.equal(2);
   });
 
   it("canAffordService returns correct value", async () => {
-    expect(await serviceManager.canAffordService(user1.address, 0)).to.equal(
-      true
-    );
+    expect(
+      await serviceManager.canAffordService(user1.address, ServiceType.AI_RECOMMENDATION)
+    ).to.equal(true);
+    expect(
+      await serviceManager.canAffordService(user2.address, ServiceType.AI_PROFILE_MATCHING)
+    ).to.equal(true);
 
-    // User2 has 500 SPT, CUSTOM_BADGE costs 50 SPT, so user2 CAN afford it
-    expect(await serviceManager.canAffordService(user2.address, 5)).to.equal(
-      true
-    );
-
-    // Drain user2's balance to test false case
     await sptToken
       .connect(user2)
       .transfer(owner.address, ethers.utils.parseEther("500"));
-    expect(await serviceManager.canAffordService(user2.address, 5)).to.equal(
-      false
-    );
+    expect(
+      await serviceManager.canAffordService(user2.address, ServiceType.AI_PROFILE_MATCHING)
+    ).to.equal(false);
   });
 
   it("getUserBalance returns correct balance", async () => {
@@ -291,20 +354,28 @@ describe("ServiceManager", function () {
   // BURN TRACKING
   // ============================
   it("tracks global burn correctly", async () => {
-    const cost1 = await serviceManager.serviceCosts(0);
-    const cost2 = await serviceManager.serviceCosts(1);
+    const cost1 = await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION);
+    const cost2 = await serviceManager.serviceCosts(ServiceType.AI_PROFILE_MATCHING);
 
-    await serviceManager.connect(user1).purchaseService(0, 30);
-    await serviceManager.connect(user1).purchaseService(1, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_PROFILE_MATCHING, 30);
 
     expect(await serviceManager.globalTotalBurned()).to.equal(cost1.add(cost2));
   });
 
   it("tracks user burn correctly", async () => {
-    const cost = await serviceManager.serviceCosts(0);
+    const cost = await serviceManager.serviceCosts(ServiceType.AI_RECOMMENDATION);
 
-    await serviceManager.connect(user1).purchaseService(0, 30);
-    await serviceManager.connect(user1).purchaseService(0, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
+    await serviceManager
+      .connect(user1)
+      .purchaseService(ServiceType.AI_RECOMMENDATION, 30);
 
     expect(await serviceManager.totalBurned(user1.address)).to.equal(
       cost.mul(2)

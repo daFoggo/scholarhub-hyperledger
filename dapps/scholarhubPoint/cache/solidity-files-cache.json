@@ -2,8 +2,8 @@
   "_format": "hh-sol-cache-2",
   "files": {
     "/home/foggo/Documents/Vscode projects/quorum-test-network/dapps/scholarhubPoint/contracts/RewardManager.sol": {
-      "lastModificationDate": 1763870961720,
-      "contentHash": "4068ceb59b7ce76bd3e41e91213f7035",
+      "lastModificationDate": 1763936416488,
+      "contentHash": "c861884787b661692a2356660a121f78",
       "sourceName": "contracts/RewardManager.sol",
       "solcConfig": {
         "version": "0.8.20",
@@ -344,8 +344,8 @@
       ]
     },
     "/home/foggo/Documents/Vscode projects/quorum-test-network/dapps/scholarhubPoint/contracts/ServiceManager.sol": {
-      "lastModificationDate": 1763870983689,
-      "contentHash": "5df567f76bbf6b20f4139c14740a1f8f",
+      "lastModificationDate": 1763936647832,
+      "contentHash": "0ab087aa2ca9ae21b09ab8be54ac8d24",
       "sourceName": "contracts/ServiceManager.sol",
       "solcConfig": {
         "version": "0.8.20",
@@ -381,6 +381,46 @@
       "artifacts": [
         "IScholarPoint",
         "ServiceManager"
+      ]
+    },
+    "/home/foggo/Documents/Vscode projects/quorum-test-network/dapps/scholarhubPoint/contracts/ScholarshipRegistry.sol": {
+      "lastModificationDate": 1763936703088,
+      "contentHash": "22cb3f403137e80adbe389fd7cbca6ae",
+      "sourceName": "contracts/ScholarshipRegistry.sol",
+      "solcConfig": {
+        "version": "0.8.20",
+        "settings": {
+          "evmVersion": "paris",
+          "optimizer": {
+            "enabled": false,
+            "runs": 200
+          },
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/access/Ownable.sol",
+        "@openzeppelin/contracts/utils/ReentrancyGuard.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "IRewardManager",
+        "ScholarshipRegistry"
       ]
     }
   }

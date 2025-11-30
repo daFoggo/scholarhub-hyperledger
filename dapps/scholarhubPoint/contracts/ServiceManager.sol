@@ -6,64 +6,43 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 interface IScholarPoint {
     function burnFrom(address from, uint256 amount) external;
-
     function balanceOf(address account) external view returns (uint256);
 }
 
 /**
  * @title ServiceManager
- * @dev Manages premium service access through SPT token burning
- * @notice This is the sole authorized burner of SPT tokens. Creates deflationary
- *         pressure and token utility by consuming SPT for platform features.
+ * @dev Manages AI service access through SPT token burning
  */
 contract ServiceManager is Ownable, ReentrancyGuard {
     // ============================================================================
     // STATE VARIABLES
     // ============================================================================
 
-    /// @notice ScholarPoint token contract interface
     IScholarPoint public sptToken;
-
-    /// @notice Backend services authorized to grant/consume services
     mapping(address => bool) public serviceProviders;
 
-    /// @notice Premium features available for purchase with SPT
+    /**
+     * @notice AI services available for purchase with SPT
+     */
     enum ServiceType {
-        AI_FEEDBACK, // AI-powered content analysis and suggestions
-        HIGHLIGHT_ADVANCED, // Advanced post highlighting features
-        STATISTICS_ACCESS, // Detailed analytics dashboard
-        PREMIUM_POST, // Post in exclusive categories
-        PROFILE_BOOST, // Increased profile visibility
-        CUSTOM_BADGE, // Personalized profile badge
-        AD_FREE_MONTH, // Remove advertisements
-        PRIORITY_SUPPORT // Expedited customer service
+        AI_RECOMMENDATION,      // Get scholarship recommendations
+        AI_PROFILE_MATCHING    // Match profile with scholarship
     }
 
-    /// @notice SPT cost per service type
     mapping(ServiceType => uint256) public serviceCosts;
 
-    /// @notice Record of a service purchase transaction
     struct ServicePurchase {
         address user;
         ServiceType serviceType;
         uint256 amount;
         uint256 timestamp;
-        uint256 expiryTimestamp; // 0 for one-time consumables
+        uint256 expiryTimestamp; // 0 for one-time use
     }
 
-    /// @notice Complete purchase history for analytics
     ServicePurchase[] public purchases;
-
-    /// @notice Active service subscriptions: user => service => expiry timestamp
     mapping(address => mapping(ServiceType => uint256)) public userServices;
-
-    /// @notice Total SPT burned per user (gamification/leaderboard)
     mapping(address => uint256) public totalBurned;
-
-    /// @notice Platform-wide burn counter
     uint256 public globalTotalBurned;
-
-    /// @notice Burn statistics per service type
     mapping(ServiceType => uint256) public serviceBurnTotals;
 
     // ============================================================================
@@ -85,35 +64,19 @@ contract ServiceManager is Ownable, ReentrancyGuard {
     // CONSTRUCTOR
     // ============================================================================
 
-    /**
-     * @dev Initializes service marketplace with default pricing
-     * @param _sptToken Address of the ScholarPoint token contract
-     * @notice Pricing designed to balance accessibility with token value
-     */
     constructor(address _sptToken) Ownable(msg.sender) {
         require(_sptToken != address(0), "SM: Invalid token address");
         sptToken = IScholarPoint(_sptToken);
 
-        // Configure service costs (in wei, 1 ether = 1 SPT)
-        serviceCosts[ServiceType.AI_FEEDBACK] = 5 ether; // Per use
-        serviceCosts[ServiceType.HIGHLIGHT_ADVANCED] = 10 ether; // Per use
-        serviceCosts[ServiceType.STATISTICS_ACCESS] = 15 ether; // Per month
-        serviceCosts[ServiceType.PREMIUM_POST] = 8 ether; // Per post
-        serviceCosts[ServiceType.PROFILE_BOOST] = 20 ether; // Per week
-        serviceCosts[ServiceType.CUSTOM_BADGE] = 50 ether; // Permanent
-        serviceCosts[ServiceType.AD_FREE_MONTH] = 30 ether; // Per month
-        serviceCosts[ServiceType.PRIORITY_SUPPORT] = 25 ether; // Per month
+        // Pay-per-use pricing
+        serviceCosts[ServiceType.AI_RECOMMENDATION] = 3 ether;      // 3 SPT
+        serviceCosts[ServiceType.AI_PROFILE_MATCHING] = 5 ether;    // 5 SPT
     }
 
     // ============================================================================
     // SERVICE PROVIDER MANAGEMENT
     // ============================================================================
 
-    /**
-     * @notice Authorizes backend service to grant/consume services
-     * @dev Providers validate purchases and manage subscriptions
-     * @param _provider Address to authorize
-     */
     function addServiceProvider(address _provider) external onlyOwner {
         require(_provider != address(0), "SM: Invalid provider");
         require(!serviceProviders[_provider], "SM: Already a provider");
@@ -121,10 +84,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         emit ServiceProviderAdded(_provider);
     }
 
-    /**
-     * @notice Revokes service provider privileges
-     * @param _provider Address to deauthorize
-     */
     function removeServiceProvider(address _provider) external onlyOwner {
         require(serviceProviders[_provider], "SM: Not a provider");
         serviceProviders[_provider] = false;
@@ -135,12 +94,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
     // SERVICE PURCHASE
     // ============================================================================
 
-    /**
-     * @notice Purchases subscription-based service with SPT tokens
-     * @dev Burns tokens and activates service for specified duration
-     * @param serviceType Service to purchase
-     * @param durationDays Subscription length (0 = permanent)
-     */
     function purchaseService(
         ServiceType serviceType,
         uint256 durationDays
@@ -153,7 +106,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
             "SM: Insufficient SPT balance"
         );
 
-        // Calculate expiry (max uint256 = permanent)
         uint256 expiryTimestamp = durationDays > 0
             ? block.timestamp + (durationDays * 1 days)
             : type(uint256).max;
@@ -179,11 +131,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
     // ADMIN CONFIGURATION
     // ============================================================================
 
-    /**
-     * @notice Updates pricing for a service
-     * @param serviceType Service to reprices
-     * @param newCost New cost in wei (1 ether = 1 SPT)
-     */
     function setServiceCost(
         ServiceType serviceType,
         uint256 newCost
@@ -192,12 +139,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         emit ServiceCostUpdated(serviceType, newCost);
     }
 
-    /**
-     * @notice Batch updates multiple service prices
-     * @dev Gas optimization for platform-wide pricing adjustments
-     * @param serviceTypes Array of services to update
-     * @param newCosts Array of corresponding prices
-     */
     function batchSetServiceCosts(
         ServiceType[] calldata serviceTypes,
         uint256[] calldata newCosts
@@ -212,13 +153,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         }
     }
 
-    /**
-     * @notice Extends user's existing subscription
-     * @dev Admin function for customer service or promotions
-     * @param user User to grant extension
-     * @param serviceType Service to extend
-     * @param additionalDays Days to add to current expiry
-     */
     function extendService(
         address user,
         ServiceType serviceType,
@@ -229,22 +163,14 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         uint256 currentExpiry = userServices[user][serviceType];
         require(currentExpiry > 0, "SM: Service not active");
 
-        // Skip extension for permanent services
         if (currentExpiry == type(uint256).max) return;
 
-        // Extend from current expiry or now, whichever is later
         uint256 baseTime = currentExpiry > block.timestamp
             ? currentExpiry
             : block.timestamp;
         userServices[user][serviceType] = baseTime + (additionalDays * 1 days);
     }
 
-    /**
-     * @notice Immediately revokes user's service access
-     * @dev Used for policy violations or refunds
-     * @param user User to revoke from
-     * @param serviceType Service to revoke
-     */
     function revokeService(
         address user,
         ServiceType serviceType
@@ -257,12 +183,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
     // VIEW FUNCTIONS
     // ============================================================================
 
-    /**
-     * @notice Checks if user has active access to service
-     * @param user Address to check
-     * @param serviceType Service to check
-     * @return True if service is active and not expired
-     */
     function hasActiveService(
         address user,
         ServiceType serviceType
@@ -273,12 +193,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         return block.timestamp < expiry;
     }
 
-    /**
-     * @notice Returns service expiry timestamp for user
-     * @param user Address to query
-     * @param serviceType Service to check
-     * @return Expiry timestamp (0 = not owned, max uint256 = permanent)
-     */
     function getServiceExpiry(
         address user,
         ServiceType serviceType
@@ -286,12 +200,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         return userServices[user][serviceType];
     }
 
-    /**
-     * @notice Calculates remaining days of service subscription
-     * @param user Address to check
-     * @param serviceType Service to check
-     * @return Days remaining (0 = expired, max uint256 = permanent)
-     */
     function getRemainingDays(
         address user,
         ServiceType serviceType
@@ -303,23 +211,10 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         return (expiry - block.timestamp) / 1 days;
     }
 
-    /**
-     * @notice Returns total number of purchases made
-     * @return Purchase array length
-     */
     function getTotalPurchases() external view returns (uint256) {
         return purchases.length;
     }
 
-    /**
-     * @notice Retrieves specific purchase record
-     * @param index Purchase array index
-     * @return user Address of purchaser
-     * @return serviceType Type of service purchased
-     * @return amount SPT amount burned
-     * @return timestamp Purchase time
-     * @return expiryTimestamp Service expiry time
-     */
     function getPurchase(
         uint256 index
     )
@@ -344,13 +239,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         );
     }
 
-    /**
-     * @notice Retrieves user's recent purchases
-     * @dev Returns purchases in reverse chronological order
-     * @param user Address to query
-     * @param limit Maximum number of results
-     * @return Array of purchase records
-     */
     function getUserPurchases(
         address user,
         uint256 limit
@@ -377,17 +265,11 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         return result;
     }
 
-    /**
-     * @notice Lists all services currently active for user
-     * @param user Address to query
-     * @return activeServices Array of service types
-     * @return expiries Corresponding expiry timestamps
-     */
     function getUserActiveServices(
         address user
     ) external view returns (ServiceType[] memory, uint256[] memory) {
         uint256 activeCount = 0;
-        for (uint256 i = 0; i <= uint256(ServiceType.PRIORITY_SUPPORT); i++) {
+        for (uint256 i = 0; i <= uint256(ServiceType.AI_PROFILE_MATCHING); i++) {
             uint256 expiry = userServices[user][ServiceType(i)];
             if (
                 expiry > 0 &&
@@ -401,7 +283,7 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         uint256[] memory expiries = new uint256[](activeCount);
 
         uint256 index = 0;
-        for (uint256 i = 0; i <= uint256(ServiceType.PRIORITY_SUPPORT); i++) {
+        for (uint256 i = 0; i <= uint256(ServiceType.AI_PROFILE_MATCHING); i++) {
             ServiceType serviceType = ServiceType(i);
             uint256 expiry = userServices[user][serviceType];
             if (
@@ -416,38 +298,22 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         return (activeServices, expiries);
     }
 
-    /**
-     * @notice Returns platform-wide burn statistics
-     * @return totalGlobalBurned Total SPT burned across all services
-     * @return serviceTypeBurns Array of burns per service type
-     */
     function getBurnStats()
         external
         view
         returns (uint256 totalGlobalBurned, uint256[] memory serviceTypeBurns)
     {
-        serviceTypeBurns = new uint256[](8);
-        for (uint256 i = 0; i <= uint256(ServiceType.PRIORITY_SUPPORT); i++) {
+        serviceTypeBurns = new uint256[](2);
+        for (uint256 i = 0; i <= uint256(ServiceType.AI_PROFILE_MATCHING); i++) {
             serviceTypeBurns[i] = serviceBurnTotals[ServiceType(i)];
         }
         return (globalTotalBurned, serviceTypeBurns);
     }
 
-    /**
-     * @notice Returns user's current SPT balance
-     * @param user Address to query
-     * @return Balance in wei
-     */
     function getUserBalance(address user) external view returns (uint256) {
         return sptToken.balanceOf(user);
     }
 
-    /**
-     * @notice Checks if user has sufficient SPT for service
-     * @param user Address to check
-     * @param serviceType Service to check affordability
-     * @return True if user can afford service
-     */
     function canAffordService(
         address user,
         ServiceType serviceType
@@ -460,14 +326,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
     // SERVICE PROVIDER ACTIONS
     // ============================================================================
 
-    /**
-     * @notice Grants service to user (with optional token burn)
-     * @dev Used by providers for promotions or backend-initiated grants
-     * @param user User receiving service
-     * @param serviceType Service to grant
-     * @param durationDays Subscription length (0 = permanent)
-     * @param shouldBurn Whether to burn tokens from user
-     */
     function grantService(
         address user,
         ServiceType serviceType,
@@ -511,12 +369,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
         );
     }
 
-    /**
-     * @notice Consumes one-time service and burns tokens
-     * @dev Used for pay-per-use services like AI feedback
-     * @param user User consuming service
-     * @param serviceType Service to consume
-     */
     function consumeService(
         address user,
         ServiceType serviceType
@@ -548,11 +400,6 @@ contract ServiceManager is Ownable, ReentrancyGuard {
     // INTERNAL FUNCTIONS
     // ============================================================================
 
-    /**
-     * @dev Burns tokens and updates statistics
-     * @param user Address to burn from
-     * @param amount Amount to burn in wei
-     */
     function _burnTokens(address user, uint256 amount) internal {
         sptToken.burnFrom(user, amount);
         totalBurned[user] += amount;

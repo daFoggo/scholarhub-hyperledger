@@ -1,0 +1,82 @@
+{"timestamp":"2025-11-30T20:49:28,505","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Starting Besu","throwable":""}
+{"timestamp":"2025-11-30T20:49:29,450","container":"1b37930d6e38","level":"WARN","thread":"main","class":"Besu","message":"--min-gas-price has been ignored because --miner-enabled was not defined on the command line.","throwable":""}
+{"timestamp":"2025-11-30T20:49:30,964","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"
+####################################################################################################
+#                                                                                                  #
+# Besu version 23.4.1                                                                              #
+#                                                                                                  #
+# Configuration:                                                                                   #
+# Network: Custom genesis file specified                                                           #
+# Network Id: 1337                                                                                 #
+# Data storage: Forest                                                                             #
+# Sync mode: Full                                                                                  #
+# RPC HTTP APIs: EEA,WEB3,ETH,NET,TRACE,DEBUG,ADMIN,TXPOOL,PRIV,PERM,QBFT                          #
+# RPC HTTP port: 8545                                                                              #
+#                                                                                                  #
+# Host:                                                                                            #
+# Java: openjdk-java-17                                                                            #
+# Maximum heap size: 7.64 GB                                                                       #
+# OS: linux-x86_64                                                                                 #
+# glibc: 2.35                                                                                      #
+# jemalloc: 5.2.1-0-gea6b3e973b477b8061e0076bb257dbd7f3faa756                                      #
+# Total memory: 30.54 GB                                                                           #
+# CPU cores: 16                                                                                    #
+#                                                                                                  #
+####################################################################################################","throwable":""}
+{"timestamp":"2025-11-30T20:49:30,964","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Connecting to 8 static nodes.","throwable":""}
+{"timestamp":"2025-11-30T20:49:30,964","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Security Module: localfile","throwable":""}
+{"timestamp":"2025-11-30T20:49:31,036","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Using the native implementation of alt bn128","throwable":""}
+{"timestamp":"2025-11-30T20:49:31,066","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Using the native implementation of modexp","throwable":""}
+{"timestamp":"2025-11-30T20:49:31,066","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Using the native implementation of the signature algorithm","throwable":""}
+{"timestamp":"2025-11-30T20:49:31,075","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Besu","message":"Using the native implementation of the blake2bf algorithm","throwable":""}
+{"timestamp":"2025-11-30T20:49:31,093","container":"1b37930d6e38","level":"INFO","thread":"main","class":"RocksDBKeyValueStorageFactory","message":"No existing database detected at /opt/besu/data. Using version 1","throwable":""}
+{"timestamp":"2025-11-30T20:49:32,454","container":"1b37930d6e38","level":"INFO","thread":"main","class":"KeyPairUtil","message":"Loaded public key 0x59cf0c623c582fa9b19bdf70fb6bade07f4ae32218dd4d1c7e2c7e65acf87da45cf2ab55d16d27360aafef17622c37c09db60d7680ebcc17b78867f4c05bcaa4 from /opt/besu/keys/nodekey","throwable":""}
+{"timestamp":"2025-11-30T20:49:32,486","container":"1b37930d6e38","level":"WARN","thread":"main","class":"Besu","message":"Privacy is disabled. Cannot use EEA/PRIV API methods when not using Privacy.","throwable":""}
+{"timestamp":"2025-11-30T20:49:32,861","container":"1b37930d6e38","level":"INFO","thread":"main","class":"ProtocolScheduleBuilder","message":"Protocol schedule created with milestones: [GrayGlacier: 0]","throwable":""}
+{"timestamp":"2025-11-30T20:49:33,297","container":"1b37930d6e38","level":"INFO","thread":"main","class":"TransactionPoolFactory","message":"Enabling transaction pool","throwable":""}
+{"timestamp":"2025-11-30T20:49:33,310","container":"1b37930d6e38","level":"INFO","thread":"main","class":"BesuControllerBuilder","message":"TTD difficulty is not present, creating initial sync phase for PoW","throwable":""}
+{"timestamp":"2025-11-30T20:49:33,380","container":"1b37930d6e38","level":"INFO","thread":"main","class":"RunnerBuilder","message":"Detecting NAT service.","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,560","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Runner","message":"Starting external services ... ","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,561","container":"1b37930d6e38","level":"INFO","thread":"main","class":"MetricsHttpService","message":"Starting metrics http service on 0.0.0.0:9545","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,865","container":"1b37930d6e38","level":"INFO","thread":"main","class":"JsonRpcHttpService","message":"Starting JSON-RPC service on 0.0.0.0:8545","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,866","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"MetricsHttpService","message":"Metrics service started and listening on 0.0.0.0:9545","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,886","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"JsonRpcHttpService","message":"JSON-RPC service started and listening on 0.0.0.0:8545","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,887","container":"1b37930d6e38","level":"INFO","thread":"main","class":"GraphQLHttpService","message":"Starting GraphQL HTTP service on 0.0.0.0:8547","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,896","container":"1b37930d6e38","level":"INFO","thread":"main","class":"WebSocketService","message":"Starting Websocket service on 0.0.0.0:8546","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,898","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"GraphQLHttpService","message":"GraphQL HTTP service started and listening on 0.0.0.0:8547","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,899","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"WebSocketService","message":"Websocket service started and listening on 0.0.0.0:8546","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,901","container":"1b37930d6e38","level":"INFO","thread":"main","class":"AutoTransactionLogBloomCachingService","message":"Starting auto transaction log bloom caching service.","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,902","container":"1b37930d6e38","level":"INFO","thread":"main","class":"LogBloomCacheMetadata","message":"Lookup cache metadata file in data directory: /opt/besu/data/caches","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,920","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Runner","message":"Starting Ethereum main loop ... ","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,920","container":"1b37930d6e38","level":"INFO","thread":"main","class":"NatService","message":"No NAT environment detected so no service could be started","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,921","container":"1b37930d6e38","level":"INFO","thread":"main","class":"NetworkRunner","message":"Starting Network.","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,954","container":"1b37930d6e38","level":"INFO","thread":"nioEventLoopGroup-2-1","class":"RlpxAgent","message":"P2P RLPx agent started and listening on /[0:0:0:0:0:0:0:0]:30303.","throwable":""}
+{"timestamp":"2025-11-30T20:49:34,963","container":"1b37930d6e38","level":"INFO","thread":"main","class":"PeerDiscoveryAgent","message":"Starting peer discovery agent on host=0.0.0.0, port=30303","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,017","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"VertxPeerDiscoveryAgent","message":"Started peer discovery agent successfully, on effective host=0:0:0:0:0:0:0:0%0 and port=30303","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,018","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"PeerDiscoveryAgent","message":"P2P peer discovery agent started and listening on /[0:0:0:0:0:0:0:0%0]:30303","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,123","container":"1b37930d6e38","level":"INFO","thread":"vert.x-eventloop-thread-1","class":"PeerDiscoveryAgent","message":"Writing node record to disk. NodeRecord{seq=1, publicKey=0x0259cf0c623c582fa9b19bdf70fb6bade07f4ae32218dd4d1c7e2c7e65acf87da4, udpAddress=Optional[/172.16.239.13:30303], tcpAddress=Optional[/172.16.239.13:30303], asBase64=-Je4QOsX_W-bh_7hX5r0adH-SWf1kKu_ARQQrop7w0_LO-9qGpqaTf0DBkLtB9N6PdTrL62h0MTTrCLHQCxryqcgmCQBg2V0aMfGhMw13_-AgmlkgnY0gmlwhKwQ7w2Jc2VjcDI1NmsxoQJZzwxiPFgvqbGb33D7a63gf0rjIhjdTRx-LH5lrPh9pIN0Y3CCdl-DdWRwgnZf, nodeId=0x2a2fe7f9e880372cfd2bda0cce412f988377e31f4d0ff12d74df73b51c42d0ca, customFields={tcp=30303, udp=30303, ip=0xac10ef0d, eth=[[0xcc35dfff, 0x]], id=V4, secp256k1=0x0259cf0c623c582fa9b19bdf70fb6bade07f4ae32218dd4d1c7e2c7e65acf87da4}}","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,246","container":"1b37930d6e38","level":"INFO","thread":"main","class":"DefaultP2PNetwork","message":"Enode URL enode://59cf0c623c582fa9b19bdf70fb6bade07f4ae32218dd4d1c7e2c7e65acf87da45cf2ab55d16d27360aafef17622c37c09db60d7680ebcc17b78867f4c05bcaa4@172.16.239.13:30303","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,247","container":"1b37930d6e38","level":"INFO","thread":"main","class":"DefaultP2PNetwork","message":"Node address 0xce412f988377e31f4d0ff12d74df73b51c42d0ca","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,408","container":"1b37930d6e38","level":"INFO","thread":"main","class":"NetworkRunner","message":"Supported capabilities: [eth/62, eth/63, eth/64, eth/65, eth/66, eth/67, eth/68], [istanbul/100], [snap/1]","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,411","container":"1b37930d6e38","level":"INFO","thread":"main","class":"DefaultSynchronizer","message":"Starting synchronizer.","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,546","container":"1b37930d6e38","level":"INFO","thread":"main","class":"TransactionPoolFactory","message":"Enabling transaction handling following initial sync","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,551","container":"1b37930d6e38","level":"INFO","thread":"main","class":"FullSyncDownloader","message":"Starting full sync.","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,566","container":"1b37930d6e38","level":"INFO","thread":"main","class":"FullSyncTargetManager","message":"Unable to find sync target. Currently checking 0 peers for usefulness","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,717","container":"1b37930d6e38","level":"INFO","thread":"main","class":"Runner","message":"Ethereum main loop is up.","throwable":""}
+{"timestamp":"2025-11-30T20:49:35,798","container":"1b37930d6e38","level":"INFO","thread":"nioEventLoopGroup-3-3","class":"FullSyncTargetManager","message":"Unable to find sync target. Currently checking 5 peers for usefulness","throwable":""}
+{"timestamp":"2025-11-30T20:49:40,799","container":"1b37930d6e38","level":"INFO","thread":"EthScheduler-Timer-0","class":"FullSyncTargetManager","message":"Unable to find sync target. Currently checking 5 peers for usefulness","throwable":""}
+{"timestamp":"2025-11-30T20:49:45,394","container":"1b37930d6e38","level":"INFO","thread":"BftProcessorExecutor-QBFT-0","class":"QbftRound","message":"Importing proposed block to chain. round=ConsensusRoundIdentifier{Sequence=1, Round=1}, hash=0x7480b5dd67308596192c83765b35935a13b12ea836dcae7a80e01fbf6c644253","throwable":""}
+{"timestamp":"2025-11-30T20:49:45,408","container":"1b37930d6e38","level":"INFO","thread":"BftProcessorExecutor-QBFT-0","class":"QbftBesuControllerBuilder","message":"Imported #1 / 0 tx / 0 pending / 0 (0.0%) gas / (0x7480b5dd67308596192c83765b35935a13b12ea836dcae7a80e01fbf6c644253)","throwable":""}
+{"timestamp":"2025-11-30T20:49:45,800","container":"1b37930d6e38","level":"INFO","thread":"EthScheduler-Timer-0","class":"FullSyncTargetManager","message":"Unable to find sync target. Currently checking 5 peers for usefulness","throwable":""}
+{"timestamp":"2025-11-30T20:49:50,022","container":"1b37930d6e38","level":"INFO","thread":"BftProcessorExecutor-QBFT-0","class":"QbftBesuControllerBuilder","message":"Imported #2 / 0 tx / 0 pending / 0 (0.0%) gas / (0xae60d229b932267e2bc03edc1fddbe125b238b04e5441365db5810729f769336)","throwable":""}
+{"timestamp":"2025-11-30T20:49:55,028","container":"1b37930d6e38","level":"INFO","thread":"BftProcessorExecutor-QBFT-0","class":"QbftBesuControllerBuilder","message":"Produced #3 / 0 tx / 0 pending / 0 (0.0%) gas / (0x9689b7b231d17c23d549da00547f644b149b603fc6e6759c66e6cf91078da260)","throwable":""}
+{"timestamp":"2025-11-30T20:49:55,028","container":"1b37930d6e38","level":"INFO","thread":"EthScheduler-Workers-0","class":"PersistBlockTask","message":"Block 3 (0x9689b7b231d17c23d549da00547f644b149b603fc6e6759c66e6cf91078da260) is already imported","throwable":""}
+{"timestamp":"2025-11-30T20:50:00,014","container":"1b37930d6e38","level":"INFO","thread":"BftProcessorExecutor-QBFT-0","class":"QbftBesuControllerBuilder","message":"Imported #4 / 0 tx / 0 pending / 0 (0.0%) gas / (0xcab1524e39c86f2438d58296785e1bdfe3edf5d1329b5cce374a36e933706a73)","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,016","container":"1b37930d6e38","level":"INFO","thread":"BftProcessorExecutor-QBFT-0","class":"BftProcessor","message":"Shutting down BFT event processor","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,017","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"DefaultSynchronizer","message":"Stopping synchronizer","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,018","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"NetworkRunner","message":"Stopping Network.","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,023","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"EthProtocolManager","message":"Stopping eth Subprotocol.","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,024","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"EthProtocolManager","message":"eth Subprotocol stopped.","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,025","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"NetworkRunner","message":"Network stopped.","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,025","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"AutoTransactionLogBloomCachingService","message":"Shutting down Auto transaction logs caching service.","throwable":""}
+{"timestamp":"2025-11-30T20:50:04,025","container":"1b37930d6e38","level":"INFO","thread":"BesuCommand-Shutdown-Hook","class":"NatService","message":"No NAT environment detected so no service could be stopped","throwable":""}
