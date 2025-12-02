@@ -23,7 +23,6 @@
     *   Tự động gọi `reward_service` khi đăng học bổng mới.
 *   **AI API** (`/profile-matching`):
     *   Kiểm tra số dư và trừ tiền qua `service_manager` trước khi chạy AI.
-    *   Kiểm tra số dư và trừ tiền qua `service_manager` trước khi chạy AI.
 *   **Wallet API** (Mới):
     *   `POST /api/v1/user/wallet`: Tạo ví thủ công cho user cũ (chưa có ví).
     *   **Auto-Create**: API `/register` đã được cập nhật để tự động tạo ví cho user mới.

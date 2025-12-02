@@ -40,6 +40,14 @@ Hệ thống được xây dựng theo kiến trúc Microservices (ở mức đ�
 *   **Docker Compose**: File `docker-compose.yml` định nghĩa 2 service chính là `backend` và `db`.
 *   **Mạng Blockchain**: Có tài liệu hướng dẫn (`docs/research_summary_of_quorum_test_network.md`) về việc setup mạng Quorum testnet riêng biệt (có thể chạy bằng script `./run.sh` không nằm trong root hiện tại hoặc cần setup riêng).
 
+### 3.4. AI Module Design (Chi tiết)
+*   **Tài liệu chi tiết**: Xem tại `docs/backend/ai_module_design.md`.
+*   **Điểm nổi bật**:
+    *   **Embedding**: Sử dụng `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions).
+    *   **LLM**: Tích hợp `GPT-4o-mini` cho RAG và Resume Parsing.
+    *   **Matching**: Thuật toán Hybrid (Semantic + Keyword + Rule-based) với trọng số tùy chỉnh.
+    *   **Database**: FAISS với `IndexFlatL2` cho độ chính xác tuyệt đối với tập dữ liệu hiện tại.
+
 ## 4. Đánh giá & Kết luận
 *   **Ưu điểm**:
     *   Cấu trúc code backend rõ ràng, phân chia module hợp lý.
